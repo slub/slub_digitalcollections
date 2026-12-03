@@ -14,70 +14,80 @@
     LICENSE.txt file that was distributed with this source code.
 </f:comment>
 
-<li class="submenu downloads">
-    <a href="#" title="Downloads">Downloads</a>
-    <ul>
-        <f:comment><!-- [File downloads (PDF) and Image downloads (JPG)] ---- --></f:comment>
-        <f:cObject typoscriptObjectPath="plugin.tx_dlf_downloadtool" />
+<f:variable name="restrictedDownloadsXpath"><dc:xpath xpath='{modsXpath}/mods:accessCondition[@type="local terms of use"][@*[local-name()="href" and namespace-uri()="http://www.w3.org/1999/xlink"][.="https://nutzungshinweis.slub-dresden.de/en-ma/1.0/" or .="https://nutzungshinweis.slub-dresden.de/ez-am/1.0/" or .="https://nutzungshinweis.slub-dresden.de/ez-am-pr/1.0/" or .="https://nutzungshinweis.slub-dresden.de/ez-am-ua/1.0/"]]' /></f:variable>
+<f:if condition="{restrictedDownloadsXpath}">
+    <f:then>
+        <li class="submenu downloads disabled">
+            <span title="Downloads" aria-disabled="true">Downloads</span>
+        </li>
+    </f:then>
+    <f:else>
+        <li class="submenu downloads">
+            <a href="#" title="Downloads">Downloads</a>
+            <ul>
+                <f:comment><!-- [File downloads (PDF) and Image downloads (JPG)] ---- --></f:comment>
+                <f:cObject typoscriptObjectPath="plugin.tx_dlf_downloadtool" />
 
-        <f:comment><!-- [Fulltext downloads (XML)] -------------------------- --></f:comment>
-        <f:variable name="fulltextXpath"><dc:xpath xpath='{fulltextLocationXpath}[1]' /></f:variable>
-        <f:if condition="{fulltextXpath}">
-            <f:variable name="fulltextPageXpath"><dc:xpath xpath='{fulltextLocationXpath}[{gp-page}]' /></f:variable>
-            <f:if condition="{gp-double} == 1">
-                <f:then>
-                    <f:variable name="downloadFulltextLeftPage"><f:translate key='download.fulltext.leftPage' extensionName='slub_digitalcollections' /></f:variable>
-                    <f:variable name="fulltextRightPageXpath"><dc:xpath xpath='{fulltextLocationXpath}[{gp-page2}]' /></f:variable>
-                    <f:variable name="downloadFulltextRightPage"><f:translate key='download.fulltext.rightPage' extensionName='slub_digitalcollections' /></f:variable>
-                    <li class="xml-download has-multilinks">
-                        <div class="multilinks">
-                            <f:link.external uri="{fulltextPageXpath}" class="download-fulltext fulltext left" target="_blank"
-                            title="{downloadFulltextLeftPage}">{downloadFulltextLeftPage}</f:link.external>
-                            <f:link.external uri="{fulltextRightPageXpath}" class="download-fulltext fulltext right" target="_blank"
-                            title="{downloadFulltextRightPage}">{downloadFulltextRightPage}</f:link.external>
-                        </div>
+                <f:comment><!-- [Fulltext downloads (XML)] -------------------------- --></f:comment>
+                <f:variable name="fulltextXpath"><dc:xpath xpath='{fulltextLocationXpath}[1]' /></f:variable>
+                <f:if condition="{fulltextXpath}">
+                    <f:variable name="fulltextPageXpath"><dc:xpath xpath='{fulltextLocationXpath}[{gp-page}]' /></f:variable>
+                    <f:if condition="{gp-double} == 1">
+                        <f:then>
+                            <f:variable name="downloadFulltextLeftPage"><f:translate key='download.fulltext.leftPage' extensionName='slub_digitalcollections' /></f:variable>
+                            <f:variable name="fulltextRightPageXpath"><dc:xpath xpath='{fulltextLocationXpath}[{gp-page2}]' /></f:variable>
+                            <f:variable name="downloadFulltextRightPage"><f:translate key='download.fulltext.rightPage' extensionName='slub_digitalcollections' /></f:variable>
+                            <li class="xml-download has-multilinks">
+                                <div class="multilinks">
+                                    <f:link.external uri="{fulltextPageXpath}" class="download-fulltext fulltext left" target="_blank"
+                                    title="{downloadFulltextLeftPage}">{downloadFulltextLeftPage}</f:link.external>
+                                    <f:link.external uri="{fulltextRightPageXpath}" class="download-fulltext fulltext right" target="_blank"
+                                    title="{downloadFulltextRightPage}">{downloadFulltextRightPage}</f:link.external>
+                                </div>
+                            </li>
+                        </f:then>
+                        <f:else>
+                            <f:variable name="downloadFulltextSinglePage"><f:translate key='download.fulltext.singlePage' extensionName='slub_digitalcollections' /></f:variable>
+                            <li class="xml-download">
+                                <f:link.external uri="{fulltextPageXpath}" class="download-fulltext ocr" target="_blank" title="{downloadFulltextSinglePage}">{downloadFulltextSinglePage}</f:link.external>
+                                <div style="display:none;">
+                                    <dc:extractFulltext file="{fulltextPageXpath}" />
+                                </div>
+                            </li>
+                            <f:comment><!-- [Fulltext downloads (TXT)] -------------------------- --></f:comment>
+                            <f:cObject typoscriptObjectPath="plugin.tx_dlf_fulltextdownloadtool" />
+                        </f:else>
+                    </f:if>
+                </f:if>
+
+                <f:comment><!-- [METS downloads (XML)] -------------------------- --></f:comment>
+                <f:variable name="recordIdentifierSourceXpath"><dc:xpath xpath='{modsXpath}/mods:recordInfo/mods:recordIdentifier/@source' /></f:variable>
+                <f:if condition="{recordIdentifierSourceXpath} == 'http://digital.slub-dresden.de/oai/'">
+                    <f:comment>
+                        <!-- access via OAI does only work for slub-dresden.de -> access of the location field would be better -------------------------- -->
+                    </f:comment>
+                    <f:variable name="recordIdentifierXpath"><dc:xpath xpath='({modsXpath}/mods:recordInfo/mods:recordIdentifier)' /></f:variable>
+                    <f:variable name="downloadMets"><f:translate key='download.mets' extensionName='slub_digitalcollections' /></f:variable>
+                    <li class="mets-download">
+                        <f:link.external uri="https://digital.slub-dresden.de/oai/?verb=GetRecord&metadataPrefix=mets&identifier={recordIdentifierXpath}" class="download-page mets" target="_blank" title="{downloadMets}">{downloadMets}</f:link.external>
                     </li>
-                </f:then>
-                <f:else>
-                    <f:variable name="downloadFulltextSinglePage"><f:translate key='download.fulltext.singlePage' extensionName='slub_digitalcollections' /></f:variable>
-                    <li class="xml-download">
-                        <f:link.external uri="{fulltextPageXpath}" class="download-fulltext ocr" target="_blank" title="{downloadFulltextSinglePage}">{downloadFulltextSinglePage}</f:link.external>
-                        <div style="display:none;">
-                            <dc:extractFulltext file="{fulltextPageXpath}" />
-                        </div>
-                    </li>
-                    <f:comment><!-- [Fulltext downloads (TXT)] -------------------------- --></f:comment>
-                    <f:cObject typoscriptObjectPath="plugin.tx_dlf_fulltextdownloadtool" />
-                </f:else>
-            </f:if>
-        </f:if>
+                </f:if>
 
-        <f:comment><!-- [METS downloads (XML)] -------------------------- --></f:comment>
-        <f:variable name="recordIdentifierSourceXpath"><dc:xpath xpath='{modsXpath}/mods:recordInfo/mods:recordIdentifier/@source' /></f:variable>
-        <f:if condition="{recordIdentifierSourceXpath} == 'http://digital.slub-dresden.de/oai/'">
-            <f:comment>
-                <!-- access via OAI does only work for slub-dresden.de -> access of the location field would be better -------------------------- -->
-            </f:comment>
-            <f:variable name="recordIdentifierXpath"><dc:xpath xpath='({modsXpath}/mods:recordInfo/mods:recordIdentifier)' /></f:variable>
-            <f:variable name="downloadMets"><f:translate key='download.mets' extensionName='slub_digitalcollections' /></f:variable>
-            <li class="mets-download">
-                <f:link.external uri="https://digital.slub-dresden.de/oai/?verb=GetRecord&metadataPrefix=mets&identifier={recordIdentifierXpath}" class="download-page mets" target="_blank" title="{downloadMets}">{downloadMets}</f:link.external>
-            </li>
-        </f:if>
-
-        <f:comment><!-- [IIIF downloads (JSON)] -------------------------- --></f:comment>
-        <f:variable name="fileXpath"><dc:xpath xpath='({fileGrpXpath}[@USE="DEFAULT"]/mets:file/mets:FLocat/@xlink:href)[1]' /></f:variable>
-        <f:if condition="{fileXpath}">
-            <f:variable name="digitalXpath"><dc:xpath xpath='{modsXpath}/mods:extension/slub:slub/slub:id[@type="digital"]' /></f:variable>
-            <f:variable name="downloadIiif"><f:translate key="download.iiif" extensionName="slub_digitalcollections" /></f:variable>
-            <f:if condition="{digitalXpath}">
-                <li class="iiif-download">
-                    <f:link.external uri="https://iiif.slub-dresden.de/iiif/2/{digitalXpath}/manifest.json" class="download-page iiif" target="_blank"
-                    title="{downloadIiif}">{downloadIiif}</f:link.external>
-                </li>
-            </f:if>
-        </f:if>
-    </ul>
-</li>
+                <f:comment><!-- [IIIF downloads (JSON)] -------------------------- --></f:comment>
+                <f:variable name="fileXpath"><dc:xpath xpath='({fileGrpXpath}[@USE="DEFAULT"]/mets:file/mets:FLocat/@xlink:href)[1]' /></f:variable>
+                <f:if condition="{fileXpath}">
+                    <f:variable name="digitalXpath"><dc:xpath xpath='{modsXpath}/mods:extension/slub:slub/slub:id[@type="digital"]' /></f:variable>
+                    <f:variable name="downloadIiif"><f:translate key="download.iiif" extensionName="slub_digitalcollections" /></f:variable>
+                    <f:if condition="{digitalXpath}">
+                        <li class="iiif-download">
+                            <f:link.external uri="https://iiif.slub-dresden.de/iiif/2/{digitalXpath}/manifest.json" class="download-page iiif" target="_blank"
+                            title="{downloadIiif}">{downloadIiif}</f:link.external>
+                        </li>
+                    </f:if>
+                </f:if>
+            </ul>
+        </li>
+    </f:else>
+</f:if>
 
 </html>
