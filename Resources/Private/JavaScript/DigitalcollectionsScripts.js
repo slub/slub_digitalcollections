@@ -89,9 +89,11 @@ $(function () {
         $('dl.mobile-meta').append('<dt class="mobile-page-number">No.</dt><dd class="mobile-page-number">' + $('.tx-dlf-navigation-pages select option[selected]').text() + '</dd>');
     }
 
-    // Copy search in document for mobile
-    $('.view-functions ul').append('<li class="tx-dlf-toolbox-searchindocument-mobile" />');
-    $('.tx-dlf-toolbox-searchindocument-search-toggle').first().clone().appendTo('.view-functions ul > li.tx-dlf-toolbox-searchindocument-mobile');
+    // Copy search in document for mobile if search toggle Element exists
+    if ($('.tx-dlf-toolbox-searchindocument-search-toggle')[0]) {
+        $('.view-functions ul').append('<li class="tx-dlf-toolbox-searchindocument-mobile" />');
+        $('.tx-dlf-toolbox-searchindocument-search-toggle').first().clone().appendTo('.view-functions ul > li.tx-dlf-toolbox-searchindocument-mobile');
+    }
 
     // Shorten mobile meta title
     shortenMobileMetaElement = $('.provider dl.mobile-meta dd.tx-dlf-title a');
