@@ -103,14 +103,27 @@ $(function () {
         shortenMobileMetaElement.text(shortenMobileMetaTitle);
     }
 
-    // Check if there are is a download list. Otherwise change a to span to disable button
+    // Check if there are is a download list. Otherwise, change <a> to <span> to disable button
     if (!$('.submenu.downloads ul li')[0]) {
         $(".submenu.downloads>a").replaceWith(function () {
             return $("<span title=\"" + $(this).attr('title') + "\" class=\"" + $(this).attr('class') + "\" id=\"" + $(this).attr('id') + "\">" + $(this).html() + "</span>");
         });
     }
 
-    // Toggle function for full meta data view
+    // Hide the OAI link when downloads are unavailable.
+    if ($('.document-functions li.submenu.downloads.disabled > span[title="Downloads"][aria-disabled="true"]').length) {
+        $('dl.tx-dlf-metadata-titledata > dt').filter(function () {
+            return $(this).text().trim() === 'OAI';
+        }).each(function () {
+            const value = $(this).next('dd');
+            if (value.find('a').length) {
+                $(this).remove();
+                value.remove();
+            }
+        });
+    }
+
+    // Toggle function for full metadata view
     if ($('.tx-dlf-metadata dl.tx-dlf-metadata-titledata').length > 1) {
         metadataToggleLabelMore = ($('html[lang^="de"]')[0]) ? 'mehr Metadaten' : 'more Metadata';
         metadataToggleLabelLess = ($('html[lang^="de"]')[0]) ? 'weniger Metadaten' : 'less Metadata';
