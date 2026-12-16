@@ -9,7 +9,7 @@ plugin.tx_find {
                 provider = Slub\SlubDigitalcollections\Service\GroupedSolrServiceProvider
                 options {
                     # cat=plugin.tx_find/connections/default; type=string; label=Solr Host
-                    host = v12-sachsen-digital.ddev.site
+                    host = solr
                     # cat=plugin.tx_find/connections/default; type=int+; label=Solr Port
                     port = 8983
                     # cat=plugin.tx_find/connections/default; type=string; label=Path to the solr core in use

@@ -204,11 +204,11 @@ class GroupedSolrServiceProvider extends SolrServiceProvider
      *   offset = 0               // Start position within groups
      *   sort = title asc         // Sort order within groups
      *   format = grouped         // Result format: grouped or simple
-     *   main = false             // If true, ungrouped results in main result list
-     *   facets = true            // Calculate facets for grouped results
-     *   truncate = true          // Truncate group count to limit
+     *   main = 0                 // If true, ungrouped results in main result list
+     *   facets = 0               // Calculate grouped facets
+     *   truncate = 0             // Base facets on all matching documents
      *   cachePercentage = 0      // Query result cache as percentage (0-100)
-     *   numberOfGroups = true    // Include group count in results
+     *   numberOfGroups = 1       // Include group count in results
      * }
      *
      * URL Parameters (override TypoScript):
@@ -230,7 +230,7 @@ class GroupedSolrServiceProvider extends SolrServiceProvider
 
         $groupSettings = $this->localSettings['grouping'];
 
-        if (isset($groupSettings['enabled']) && !$groupSettings['enabled']) {
+        if (!$this->getBooleanSetting($groupSettings, 'enabled', true)) {
             return;
         }
 
@@ -335,29 +335,34 @@ class GroupedSolrServiceProvider extends SolrServiceProvider
             $grouping->setFormat($format);
         }
 
-        if (isset($groupSettings['facets'])
-                        && ($groupSettings['facets'] === true
-                         || $groupSettings['facets'] === '1'
-                         || $groupSettings['facets'] === 'true')) {
-            $grouping->setFacet(true);
-        } else {
-            $grouping->setFacet(false);
-        }
-
-        $truncate = $groupSettings['truncate'] ?? null;
-        if ($truncate !== null) {
-            $grouping->setTruncate((bool)$truncate);
-        }
+        $grouping->setFacet($this->getBooleanSetting($groupSettings, 'facets', false));
+        $grouping->setTruncate($this->getBooleanSetting($groupSettings, 'truncate', false));
 
         $cachePercentage = $groupSettings['cachePercentage'] ?? null;
         if ($cachePercentage !== null && is_numeric($cachePercentage)) {
             $grouping->setCachePercentage((int)$cachePercentage);
         }
 
-        $numberOfGroups = $groupSettings['numberOfGroups'] ?? true;
-        if ($numberOfGroups !== null) {
-            $grouping->setNumberOfGroups((bool)$numberOfGroups);
+        $grouping->setNumberOfGroups($this->getBooleanSetting($groupSettings, 'numberOfGroups', true));
+    }
+
+    /**
+     * Normalizes TypoScript boolean values and logs invalid configuration.
+     */
+    private function getBooleanSetting(array $settings, string $key, bool $default): bool
+    {
+        $value = $settings[$key] ?? $default;
+        $normalized = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
+        if ($normalized === null) {
+            $this->localLogger->warning('Invalid boolean grouping setting; using default', [
+                'setting' => $key,
+                'valueType' => get_debug_type($value),
+                'default' => $default,
+            ]);
         }
+
+        return $normalized ?? $default;
     }
 
     /**
