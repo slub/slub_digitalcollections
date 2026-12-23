@@ -358,6 +358,15 @@ plugin.tx_dlf_mediaplayer {
             baseFile = EXT:dlf/Resources/Private/Language/locallang_media.xlf
         }
 
+        // Setup the Mediaplayer Playback speed rates
+        playbackRates {
+            0 = 0.5
+            1 = 1
+            2 = 1.5
+            3 = 2
+            4 = 4
+        }
+
         // Share buttons to be shown in bookmark modal
         // Both numeric and non-numeric keys may be used
         shareButtons {
