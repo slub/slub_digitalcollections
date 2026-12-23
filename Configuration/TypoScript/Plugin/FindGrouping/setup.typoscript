@@ -65,24 +65,20 @@ plugin.tx_find.settings.grouping {
     # Note: The 'main' parameter is controlled via format in Solarium.
     # Use format = 'simple' to include main results alongside grouped results.
 
-    # Calculate facets for grouped results
-    # IMPORTANT: Requires proper Solr schema configuration!
-    # Grouping fields need docvalues type SORTED (not NUMERIC)
-    # false = standard faceting (recommended, prevents docvalues errors)
-    # true = facets calculated for all grouped docs (may cause errors)
-    facets = false
+    # Calculate facets by group.field instead of individual matching documents
+    # This can have a significant performance cost and requires a compatible group.field.
+    facets = 0
 
-    # Truncate group count to limit
-    # true = group count limited to specified limit
-    # false = show actual number of docs in group (default)
-    truncate = false
+    # true = calculate facets using the leading document from each group
+    # false = calculate regular facets over all matching documents
+    truncate = 0
 
     # Query result cache percentage (0-100)
     # Higher values = more caching but higher memory usage
     cachePercentage = 0
 
     # Include total number of groups in results
-    # true = include ngroups in response (default)
-    # false = don't calculate total groups (faster)
-    numberOfGroups = true
+    # 1 = include ngroups in response (default)
+    # 0 = don't calculate total groups (faster)
+    numberOfGroups = 1
 }
